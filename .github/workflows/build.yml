@@ -93,10 +93,11 @@ jobs:
 
       - name: Build installer (windows)
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
-          if [ ! -f "$ISCC" ]; then ISCC="iscc"; fi
-          "$ISCC" "/DMyAppVersion=${{ env.APP_VERSION }}" scripts/setup.iss
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "iscc" }
+          & $iscc "/DMyAppVersion=${{ env.APP_VERSION }}" "scripts\setup.iss"
 
       - name: Move loader output (macos)
         if: runner.os == 'macOS'
