@@ -1,6 +1,6 @@
-use std::{io::Error, path::PathBuf};
+use std::io::Error;
 use winreg::{
-    enums::{HKEY_LOCAL_MACHINE, KEY_READ},
+    enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ},
     RegKey,
 };
 
@@ -60,17 +60,32 @@ pub fn enable_shadow(hwnd: isize) {
     }
 }
 
-/// Check if webview2 is installed or not.
+/// Check if WebView2 Runtime is installed (per Microsoft's official detection rules).
 pub fn is_webview2_installed() -> bool {
-    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-    const REG_KEY: &str =
-        r"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
+    const GUID: &str = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
+    let checks = [
+        (
+            HKEY_LOCAL_MACHINE,
+            format!(r"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{}", GUID),
+        ),
+        (
+            HKEY_LOCAL_MACHINE,
+            format!(r"SOFTWARE\Microsoft\EdgeUpdate\Clients\{}", GUID),
+        ),
+        (
+            HKEY_CURRENT_USER,
+            format!(r"Software\Microsoft\EdgeUpdate\Clients\{}", GUID),
+        ),
+    ];
 
-    if let Ok(key) = hklm.open_subkey_with_flags(REG_KEY, KEY_READ) {
-        if let Ok(location) = key.get_value("location") as Result<String, Error> {
-            if let Ok(pv) = key.get_value("pv") as Result<String, Error> {
-                let exe_path = [&location, &pv, "msedge.exe"].join("\\");
-                return PathBuf::from(exe_path).exists();
+    for (hive, subkey) in checks {
+        let root = RegKey::predef(hive);
+        if let Ok(key) = root.open_subkey_with_flags(&subkey, KEY_READ) {
+            if let Ok(pv) = key.get_value::<String, _>("pv") {
+                let pv = pv.trim();
+                if !pv.is_empty() && pv != "0.0.0.0" {
+                    return true;
+                }
             }
         }
     }
