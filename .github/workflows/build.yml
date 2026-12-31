@@ -89,6 +89,14 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           cp "loader/src-tauri/target/release/Pengu Loader.exe" bin/
+          echo "${{ env.APP_VERSION }}+${{ env.SHORT_SHA }}" > bin/version
+
+      - name: Build installer (windows)
+        if: runner.os == 'Windows'
+        run: |
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$ISCC" ]; then ISCC="iscc"; fi
+          "$ISCC" "/DMyAppVersion=${{ env.APP_VERSION }}" scripts/setup.iss
 
       - name: Move loader output (macos)
         if: runner.os == 'macOS'
