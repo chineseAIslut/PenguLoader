@@ -8,6 +8,8 @@ namespace browser
 {
     extern cef_window_handle_t window;
     void setup_window(cef_browser_t *browser);
+    void hook_native_drag();
+    void fix_remoting_poll();
 
     void open_devtools(cef_browser_t *browser);
 

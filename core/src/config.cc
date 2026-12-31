@@ -93,8 +93,15 @@ path config::league_dir()
 
 static void trim_tring(std::string &str)
 {
-    str.erase(str.find_last_not_of(' ') + 1);
-    str.erase(0, str.find_first_not_of(' '));
+    const char *ws = " \t\r\n";
+    size_t first = str.find_first_not_of(ws);
+    if (first == std::string::npos)
+    {
+        str.clear();
+        return;
+    }
+    size_t last = str.find_last_not_of(ws);
+    str = str.substr(first, last - first + 1);
 }
 
 static auto get_config_map()
@@ -166,6 +173,16 @@ static bool get_config_value_bool(const char *key, bool fallback)
     return value;
 }
 
+static bool get_config_value_bool_compat(const char *key, const char *legacy_key, bool fallback)
+{
+    auto map = get_config_map();
+    if (map.find(key) != map.end())
+        return get_config_value_bool(key, fallback);
+    if (legacy_key && map.find(legacy_key) != map.end())
+        return get_config_value_bool(legacy_key, fallback);
+    return fallback;
+}
+
 static int get_config_value_int(const char *key, int fallback)
 {
     auto map = get_config_map();
@@ -176,6 +193,16 @@ static int get_config_value_int(const char *key, int fallback)
         value = std::stoi(it->second);
 
     return value;
+}
+
+static int get_config_value_int_compat(const char *key, const char *legacy_key, int fallback)
+{
+    auto map = get_config_map();
+    if (map.find(key) != map.end())
+        return get_config_value_int(key, fallback);
+    if (legacy_key && map.find(legacy_key) != map.end())
+        return get_config_value_int(legacy_key, fallback);
+    return fallback;
 }
 
 path config::plugins_dir()
@@ -201,41 +228,59 @@ namespace config::options
 
     bool optimized_client()
     {
-        return get_config_value_bool(__func__, true);
+        return get_config_value_bool_compat(__func__, "OptimizeClient", true);
     }
 
     bool super_potato()
     {
-        return get_config_value_bool(__func__, false);
+        return get_config_value_bool_compat(__func__, "SuperLowSpecMode", false);
     }
 
     bool silent_mode()
     {
-        return get_config_value_bool(__func__, false);
+        return get_config_value_bool_compat(__func__, "SilentMode", false);
     }
 
     bool isecure_mode()
     {
-        return get_config_value_bool(__func__, false);
+        auto map = get_config_map();
+        if (map.find("insecure_mode") != map.end())
+            return get_config_value_bool("insecure_mode", false);
+        return get_config_value_bool_compat(__func__, "DisableWebSecurity", false);
     }
 
     bool use_devtools()
     {
-        return get_config_value_bool(__func__, false);
+        return get_config_value_bool_compat(__func__, "UseDevTools", true);
     }
 
     bool use_riotclient()
     {
-        return get_config_value_bool(__func__, false);
+        return get_config_value_bool_compat(__func__, "UseRiotClient", true);
     }
 
     bool use_proxy()
     {
-        return get_config_value_bool(__func__, false);
+        return get_config_value_bool_compat(__func__, "UseProxy", false);
+    }
+
+    bool fix_os_version()
+    {
+        return get_config_value_bool_compat(__func__, "FixOsVersion", true);
+    }
+
+    bool native_window_drag()
+    {
+        return get_config_value_bool_compat(__func__, "NativeWindowDrag", true);
+    }
+
+    bool fix_remoting_poll()
+    {
+        return get_config_value_bool_compat(__func__, "FixRemotingPoll", true);
     }
 
     int debug_port()
     {
-        return get_config_value_int(__func__, 0);
+        return get_config_value_int_compat(__func__, "RemoteDebuggingPort", 0);
     }
 }

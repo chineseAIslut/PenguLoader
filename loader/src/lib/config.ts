@@ -20,6 +20,9 @@ const defaultConfig = {
     use_devtools: false,
     use_riotclient: false,
     use_proxy: false,
+    fix_os_version: true,
+    native_window_drag: true,
+    fix_remoting_poll: true,
   }
 }
 

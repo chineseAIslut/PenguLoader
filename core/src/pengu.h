@@ -349,6 +349,9 @@ namespace config
         bool use_devtools();
         bool use_riotclient();
         bool use_proxy();
+        bool fix_os_version();
+        bool native_window_drag();
+        bool fix_remoting_poll();
 
         // undocumented
         int debug_port();
@@ -526,6 +529,13 @@ namespace dylib
     /// @param pattern Matching pattern e.g `AA BB CC 00`, also allows wildcard `AA ?? FF`.
     ///
     void *find_memory(const void *rladdr, const char *pattern);
+
+#if OS_WIN
+    ///
+    /// Atomically replace an imported function pointer in a loaded PE module's IAT.
+    ///
+    bool patch_iat(void *module, const char *dll_name, const char *func_name, void *new_func);
+#endif
 }
 
 #endif

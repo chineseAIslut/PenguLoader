@@ -1,4 +1,4 @@
-import { Component } from 'solid-js'
+import { Component, Show } from 'solid-js'
 import { useConfig } from '~/lib/config'
 import { CheckOption, OptionSet } from './templates'
 
@@ -56,6 +56,29 @@ export const TabClient: Component = () => {
           onChange={client.silent_mode}
         />
       </OptionSet>
+
+      <Show when={!window.isMac}>
+        <OptionSet name="Performance & High-Refresh Fixes">
+          <CheckOption
+            caption="Fix Windows 10/11 & DirectComposition"
+            message="Report the real Windows 10/11 version to CEF and fix child-window creation so DirectComposition, hardware overlays, and zero-copy video stay enabled."
+            checked={client.fix_os_version()}
+            onChange={client.fix_os_version}
+          />
+          <CheckOption
+            caption="Native Window Dragging"
+            message="Replace Riot's custom WH_MOUSE MoveWindow loop with native Windows DWM dragging for smooth high-refresh-rate window movement."
+            checked={client.native_window_drag()}
+            onChange={client.native_window_drag}
+          />
+          <CheckOption
+            caption="Fix 10ms UI-Thread Stutter"
+            message="Eliminate the 10ms busy-spin inside LeagueClientUx's 16ms RiotRemoting timer that freezes the UI thread 60 times per second."
+            checked={client.fix_remoting_poll()}
+            onChange={client.fix_remoting_poll}
+          />
+        </OptionSet>
+      </Show>
 
       <OptionSet name="Developer">
         <CheckOption
